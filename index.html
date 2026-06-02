@@ -109,6 +109,7 @@
           <div class="card-title"><h2>Próximos vencimientos</h2><span>ordenados por fecha</span></div>
           <div class="actions" style="margin-bottom:12px">
             <button id="downloadAllIcsBtn" class="btn secondary small">📥 Descargar .ICS completo</button>
+            <button id="notifyBtnHome" class="btn warning small notify-btn" type="button">🔔 Activar avisos</button>
             <button id="installBtnHome" class="btn warning small install-btn" type="button">📲 Instalar app</button>
             <button id="refreshBtn" class="btn light small">🔄 Actualizar</button>
           </div>
@@ -165,6 +166,12 @@
 
       <section id="view-config" class="view">
         <div class="card">
+          <div class="card-title"><h2>Notificaciones</h2><span>2 días antes</span></div>
+          <p class="hint">Activa los avisos para recibir una alerta cuando falten 2 días para un vencimiento pendiente.</p>
+          <button id="enableNotificationsBtn" class="btn warning full notify-btn" type="button">🔔 Activar notificaciones</button>
+          <p id="notificationsStatus" class="mini-note" style="margin-top:10px">Las notificaciones están pendientes de activación.</p>
+        </div>
+        <div class="card">
           <div class="card-title"><h2>Instalar en teléfono</h2><span>app web</span></div>
           <p class="hint">Puedes guardar esta herramienta como aplicación en el celular para abrirla desde el ícono de inicio.</p>
           <button id="installBtnSettings" class="btn warning full install-btn" type="button">📲 Instalar app</button>
@@ -213,6 +220,10 @@
   const db = getFirestore(app);
 
   const $ = (id) => document.getElementById(id);
+
+  const NOTIFY_DAYS_BEFORE = 2;
+  const NOTIFY_ENABLED_KEY = "dianNotifyEnabled";
+  const NOTIFY_SENT_KEY = "dianNotifySent";
 
   let deferredInstallPrompt = null;
   function isInstalledMode(){
@@ -357,6 +368,10 @@
   function addDaysISO(dateStr, days){
     const d = new Date(dateStr + "T00:00:00"); d.setDate(d.getDate()+days);
     return d.toISOString().slice(0,10);
+  }
+  function todayISO(){
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
   }
   function fmtDate(dateStr){
     const [y,m,d] = dateStr.split("-").map(Number);
@@ -572,6 +587,7 @@
 
   function renderAll(){
     renderStats(); renderNextEvents(); renderClients(); renderFilters(); renderCalendar();
+    checkDueNotifications(false);
   }
   function renderStats(){
     const evs = allEvents();
@@ -580,7 +596,7 @@
     $("statPending").textContent = evs.filter(e=>!e.done).length;
   }
   function renderNextEvents(){
-    const today = new Date().toISOString().slice(0,10);
+    const today = todayISO();
     const evs = allEvents().filter(e => e.date >= today && !e.done).slice(0,10);
     $("nextEvents").innerHTML = evs.length ? evs.map(renderEvent).join("") : `<div class="empty">No hay vencimientos próximos pendientes.</div>`;
   }
@@ -622,7 +638,7 @@
     const cal = googleCalendarUrl(e);
     return `<article class="event ${e.done ? "done" : ""}">
       ${shortDateBox(e.date)}
-      <div><h4>${escapeHtml(e.obligacion)}</h4><p><strong>${escapeHtml(e.cliente)}</strong> · NIT ${escapeHtml(e.nit)}<br>Periodo: ${escapeHtml(e.periodo)} · Vence: ${fmtDate(e.date)}</p>
+      <div><h4>${escapeHtml(e.obligacion)}</h4><p><strong>${escapeHtml(e.cliente)}</strong> · NIT ${escapeHtml(e.nit)}<br>Periodo: ${escapeHtml(e.periodo)} · Vence: ${fmtDate(e.date)}<br><span class="mini-note">Aviso automático: 2 días antes, si las notificaciones están activas.</span></p>
       <div class="event-actions"><button class="btn ${e.done ? "secondary" : "light"} small" onclick="toggleDone('${e.id}')">${e.done ? "✅ Cumplido" : "☐ Marcar"}</button><a class="btn small" target="_blank" rel="noopener" href="${cal}">Google Calendar</a></div></div>
     </article>`;
   }
@@ -633,13 +649,110 @@
     const details = encodeURIComponent(`Cliente: ${e.cliente}\nNIT: ${e.nit}\nPeriodo: ${e.periodo}\nVencimiento DIAN 2026.\nBase: ${e.base}`);
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${start}/${end}&details=${details}`;
   }
+  function notificationButtons(){
+    return ["enableNotificationsBtn","notifyBtnHome"].map(id => $(id)).filter(Boolean);
+  }
+  function notificationsEnabled(){
+    return localStorage.getItem(NOTIFY_ENABLED_KEY) === "true" && "Notification" in window && Notification.permission === "granted";
+  }
+  function updateNotificationUI(){
+    const supported = "Notification" in window && "serviceWorker" in navigator;
+    const permission = "Notification" in window ? Notification.permission : "unsupported";
+    const enabled = notificationsEnabled();
+    notificationButtons().forEach(btn => {
+      btn.textContent = enabled ? "✅ Avisos activos" : "🔔 Activar avisos";
+      btn.disabled = !supported || enabled;
+      btn.style.opacity = (!supported || enabled) ? ".75" : "1";
+    });
+    const status = $("notificationsStatus");
+    if(status){
+      if(!supported) status.textContent = "Este navegador no permite notificaciones web.";
+      else if(enabled) status.textContent = "Avisos activos: la app revisará tus vencimientos y notificará los que estén a 2 días.";
+      else if(permission === "denied") status.textContent = "Las notificaciones están bloqueadas. Actívalas desde los permisos del navegador.";
+      else status.textContent = "Toca el botón para permitir notificaciones de vencimientos.";
+    }
+  }
+  async function enableNotifications(){
+    if(!("Notification" in window) || !("serviceWorker" in navigator)){
+      alert("Este navegador no permite notificaciones web.");
+      updateNotificationUI();
+      return;
+    }
+    let permission = Notification.permission;
+    if(permission === "default") permission = await Notification.requestPermission();
+    if(permission !== "granted"){
+      alert("No se activaron las notificaciones. Revisa los permisos del navegador.");
+      updateNotificationUI();
+      return;
+    }
+    localStorage.setItem(NOTIFY_ENABLED_KEY, "true");
+    await navigator.serviceWorker.ready;
+    updateNotificationUI();
+    await checkDueNotifications(true);
+  }
+  function sentReminderMap(){
+    try{ return JSON.parse(localStorage.getItem(NOTIFY_SENT_KEY) || "{}"); }catch{ return {}; }
+  }
+  function saveSentReminderMap(map){
+    localStorage.setItem(NOTIFY_SENT_KEY, JSON.stringify(map));
+  }
+  function reminderKey(e){
+    return `${currentUser?.uid || "local"}:${e.id}:${addDaysISO(e.date, -NOTIFY_DAYS_BEFORE)}`;
+  }
+  async function showDueNotification(e){
+    const registration = await navigator.serviceWorker.ready;
+    await registration.showNotification(`Vence en ${NOTIFY_DAYS_BEFORE} días: ${e.obligacion}`, {
+      body: `${e.cliente} · ${e.periodo} · ${fmtDate(e.date)}`,
+      icon: "./icons/icon-192.png",
+      badge: "./icons/icon-192.png",
+      tag: `dian-${e.id}`,
+      renotify: false,
+      data: { url: googleCalendarUrl(e) }
+    });
+  }
+  async function checkDueNotifications(manual=false){
+    updateNotificationUI();
+    if(!notificationsEnabled()) return;
+    const targetDate = addDaysISO(todayISO(), NOTIFY_DAYS_BEFORE);
+    const due = allEvents().filter(e => e.date === targetDate && !e.done);
+    const sent = sentReminderMap();
+    let sentNow = 0;
+    for(const e of due){
+      const key = reminderKey(e);
+      if(sent[key]) continue;
+      await showDueNotification(e);
+      sent[key] = new Date().toISOString();
+      sentNow++;
+    }
+    saveSentReminderMap(sent);
+    if(manual){
+      if(due.length === 0) alert(`Notificaciones activas. No hay vencimientos pendientes exactamente dentro de ${NOTIFY_DAYS_BEFORE} días.`);
+      else if(sentNow === 0) alert(`Notificaciones activas. Los avisos de los vencimientos dentro de ${NOTIFY_DAYS_BEFORE} días ya habían sido enviados.`);
+      else alert(`Notificaciones activas. Se enviaron ${sentNow} aviso(s) de prueba con vencimientos reales dentro de ${NOTIFY_DAYS_BEFORE} días.`);
+    }
+  }
+
   function downloadICS(events, filename="vencimientos-dian-2026.ics"){
     if(!events.length){ alert("No hay eventos para exportar."); return; }
     const dtstamp = new Date().toISOString().replace(/[-:]/g,"").split(".")[0] + "Z";
     const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Calendario DIAN Clientes 2026//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
     events.forEach(e => {
       const start = e.date.replaceAll("-",""); const end = addDaysISO(e.date,1).replaceAll("-","");
-      lines.push("BEGIN:VEVENT",`UID:${e.id}@calendario-dian-2026`,`DTSTAMP:${dtstamp}`,`DTSTART;VALUE=DATE:${start}`,`DTEND;VALUE=DATE:${end}`,`SUMMARY:${icsEscape(`${e.obligacion} - ${e.cliente}`)}`,`DESCRIPTION:${icsEscape(`Cliente: ${e.cliente}\nNIT: ${e.nit}\nPeriodo: ${e.periodo}\nVencimiento DIAN 2026. Base: ${e.base}`)}`,"END:VEVENT");
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${e.id}@calendario-dian-2026`,
+        `DTSTAMP:${dtstamp}`,
+        `DTSTART;VALUE=DATE:${start}`,
+        `DTEND;VALUE=DATE:${end}`,
+        `SUMMARY:${icsEscape(`${e.obligacion} - ${e.cliente}`)}`,
+        `DESCRIPTION:${icsEscape(`Cliente: ${e.cliente}\nNIT: ${e.nit}\nPeriodo: ${e.periodo}\nVencimiento DIAN 2026. Base: ${e.base}\nRecordatorio sugerido: 2 días antes.`)}`,
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        "TRIGGER:-P2D",
+        `DESCRIPTION:${icsEscape(`Recordatorio DIAN: ${e.obligacion} - ${e.cliente}`)}`,
+        "END:VALARM",
+        "END:VEVENT"
+      );
     });
     lines.push("END:VCALENDAR");
     const blob = new Blob([lines.join("\r\n")], {type:"text/calendar;charset=utf-8"});
@@ -648,6 +761,9 @@
   $("downloadAllIcsBtn").addEventListener("click", () => downloadICS(allEvents(), "todos-vencimientos-dian-2026.ics"));
   $("downloadFilteredIcsBtn").addEventListener("click", () => downloadICS(filteredEvents(), "vencimientos-filtrados-dian-2026.ics"));
   $("refreshBtn").addEventListener("click", renderAll);
+  notificationButtons().forEach(btn => btn.addEventListener("click", enableNotifications));
+  updateNotificationUI();
+  setInterval(() => checkDueNotifications(false), 60 * 60 * 1000);
   $("clientSearch").addEventListener("input", renderClients);
   $("clearSearchBtn").addEventListener("click", () => { $("clientSearch").value=""; renderClients(); });
   $("monthFilter").addEventListener("change", renderCalendar);
