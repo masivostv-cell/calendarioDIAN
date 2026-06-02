@@ -1,4 +1,4 @@
-const CACHE_NAME = "dian-clientes-pwa-v2";
+const CACHE_NAME = "dian-clientes-pwa-v3-vencimientos-completos";
 const CORE_ASSETS = [
   "./",
   "./index.html",

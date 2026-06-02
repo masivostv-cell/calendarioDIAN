@@ -60,6 +60,12 @@
     .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check{display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px}.check input{width:auto;margin-top:2px}.check span{font-size:13px;font-weight:700;line-height:1.2}.check small{display:block;color:var(--muted);font-weight:500;margin-top:2px;font-size:11px}
     .client-card{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px;margin-bottom:10px}.client-card h4{margin:0 0 5px;font-size:15px}.client-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.35}.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.badge{font-size:10px;padding:4px 7px;border-radius:999px;background:#ecfeff;color:#0e7490;border:1px solid #cffafe;font-weight:800}.badge.gray{background:#f1f5f9;color:#475569;border-color:#e2e8f0}.badge.green{background:#dcfce7;color:#166534;border-color:#bbf7d0}.badge.orange{background:#ffedd5;color:#9a3412;border-color:#fed7aa}
     .month-block{margin-bottom:16px}.month-head{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 9px}.month-head h3{margin:0;font-size:18px;letter-spacing:-.03em}.month-head span{color:#64748b;font-size:12px;font-weight:800}.event{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px;margin-bottom:9px;display:grid;grid-template-columns:auto 1fr;gap:11px}.datebox{width:54px;border-radius:15px;background:#e6fffb;border:1px solid #b7f1ea;text-align:center;padding:7px 4px;height:58px}.datebox .d{font-weight:900;font-size:20px;line-height:1;color:#0f766e}.datebox .m{font-size:10px;color:#0f766e;font-weight:900;text-transform:uppercase}.event h4{font-size:14px;margin:0 0 4px;line-height:1.2}.event p{font-size:12px;color:#64748b;margin:0 0 8px;line-height:1.35}.event.done{opacity:.72;background:#f8fafc}.event.done h4{text-decoration:line-through}.event-actions{display:flex;gap:6px;flex-wrap:wrap}.empty{text-align:center;color:#64748b;padding:22px 12px;background:#fff;border:1px dashed #cbd5e1;border-radius:18px}.searchbar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}.hidden{display:none!important}.setup-code{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;border-radius:18px;padding:14px;overflow:auto;font-size:12px;line-height:1.45}.divider{height:1px;background:#e2e8f0;margin:14px 0}.mini-note{font-size:11px;color:#64748b;line-height:1.35}.loader{display:none;align-items:center;gap:8px;color:#0f766e;font-size:13px;font-weight:800}.loader.show{display:flex}.spinner{width:16px;height:16px;border-radius:999px;border:3px solid #ccfbf1;border-top-color:#0f766e;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+    .extra-panel{background:#f8fffe;border:1px solid #dbe7e5;border-radius:20px;padding:12px;margin-top:10px}
+    .extra-list{display:grid;gap:8px;margin-top:10px}
+    .extra-item{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .extra-item h4{margin:0 0 4px;font-size:13px}.extra-item p{margin:0;color:#64748b;font-size:11.5px;line-height:1.35}
+    .preset-grid{display:grid;grid-template-columns:1fr;gap:8px}.pill-soft{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;padding:4px 8px;font-size:10px;font-weight:900;margin-top:6px}
     @media (max-width:420px){body{padding:0 0 90px}.phone{border-radius:0;min-height:100vh;border:0}.topbar{border-top-left-radius:0;border-top-right-radius:0}.checks{grid-template-columns:1fr}.row,.row-3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.tabs{bottom:8px;width:calc(100% - 16px)}}
   </style>
 </head>
@@ -138,6 +144,40 @@
           <div class="divider"></div>
           <div class="card-title"><h3>Obligaciones</h3><span>marca las que apliquen</span></div>
           <div class="checks" id="obligationsBox"></div>
+          <div class="divider"></div>
+          <div class="card-title"><h3>Vencimientos adicionales</h3><span>personalizables</span></div>
+          <p class="mini-note">Agrega aquí obligaciones municipales, laborales o propias del cliente. Las fechas son editables porque ICA, predial, vehículos, estampillas, PILA y otros vencimientos pueden cambiar según municipio, entidad o tipo de empresa.</p>
+          <div class="extra-panel">
+            <div class="field"><label>Plantilla rápida</label><select id="extraPreset"></select></div>
+            <div class="field"><label>Nombre del vencimiento</label><input id="extraName" placeholder="Ej. ICA municipal, Seguridad social PILA, Información exógena"></div>
+            <div class="row">
+              <div class="field"><label>Categoría</label><select id="extraCategory">
+                <option value="Municipal">Municipal</option>
+                <option value="Laboral / nómina">Laboral / nómina</option>
+                <option value="Informativa">Informativa</option>
+                <option value="Empresarial">Empresarial</option>
+                <option value="Ambiental / especial">Ambiental / especial</option>
+                <option value="Otro">Otro</option>
+              </select></div>
+              <div class="field"><label>Periodicidad</label><select id="extraFrequency">
+                <option value="mensual_siguiente">Mensual: periodo anterior, vence mes siguiente</option>
+                <option value="mensual_mismo">Mensual: vence en el mismo mes</option>
+                <option value="bimestral">Bimestral: mar, may, jul, sep, nov, ene</option>
+                <option value="trimestral">Trimestral: abr, jul, oct, ene</option>
+                <option value="cuatrimestral">Cuatrimestral: may, sep, ene</option>
+                <option value="semestral">Semestral: jul y ene</option>
+                <option value="anual">Anual / fecha única</option>
+              </select></div>
+            </div>
+            <div class="row-3">
+              <div class="field"><label>Día de vencimiento</label><input id="extraDay" inputmode="numeric" maxlength="2" placeholder="1-31"></div>
+              <div class="field"><label>Mes si es anual</label><select id="extraMonth"></select></div>
+              <div class="field"><label>Año</label><select id="extraYear"><option value="2026">2026</option><option value="2027">2027</option></select></div>
+            </div>
+            <div class="field"><label>Notas</label><input id="extraNotes" placeholder="Ej. validar calendario de la alcaldía / operador PILA / entidad"></div>
+            <button id="addExtraBtn" class="btn secondary full" type="button">➕ Agregar vencimiento adicional</button>
+            <div id="extraList" class="extra-list"></div>
+          </div>
           <div class="divider"></div>
           <div class="actions">
             <button id="saveClientBtn" class="btn full">Guardar cliente</button>
@@ -272,6 +312,7 @@
   let currentUser = null;
   let clients = [];
   let statusById = {};
+  let extraDrafts = [];
   let unsubscribeClients = null;
   let unsubscribeStatuses = null;
   let editingId = null;
@@ -298,6 +339,27 @@
     ["activosExterior", "Activos en el exterior", "misma fecha de renta"],
     ["rub", "RUB - Beneficiarios finales", "actualizaciones febrero, mayo, agosto y noviembre"],
     ["preciosTransferencia", "Precios de transferencia", "septiembre y diciembre"]
+  ];
+
+  const extraPresets = [
+    {id:"", label:"Selecciona una plantilla o crea una manual", nombre:"", category:"Municipal", frequency:"mensual_siguiente", day:"15", month:"3", year:"2026", notes:""},
+    {id:"ica_mensual", label:"ICA municipal mensual", nombre:"ICA municipal", category:"Municipal", frequency:"mensual_siguiente", day:"15", month:"3", year:"2026", notes:"Ajustar según calendario de la alcaldía."},
+    {id:"ica_bimestral", label:"ICA municipal bimestral", nombre:"ICA municipal", category:"Municipal", frequency:"bimestral", day:"15", month:"3", year:"2026", notes:"Ajustar según calendario de la alcaldía."},
+    {id:"reteica", label:"ReteICA mensual", nombre:"ReteICA", category:"Municipal", frequency:"mensual_siguiente", day:"15", month:"3", year:"2026", notes:"Ajustar según municipio."},
+    {id:"predial", label:"Impuesto predial anual", nombre:"Impuesto predial", category:"Municipal", frequency:"anual", day:"30", month:"6", year:"2026", notes:"Ajustar según municipio y descuentos aplicables."},
+    {id:"vehiculos", label:"Impuesto de vehículos anual", nombre:"Impuesto de vehículos", category:"Municipal", frequency:"anual", day:"31", month:"5", year:"2026", notes:"Ajustar según departamento o ciudad."},
+    {id:"estampillas", label:"Timbre / estampillas", nombre:"Timbre o estampillas", category:"Municipal", frequency:"mensual_siguiente", day:"15", month:"3", year:"2026", notes:"Ajustar según contrato, entidad o municipio."},
+    {id:"pila", label:"Seguridad social PILA", nombre:"Seguridad social PILA", category:"Laboral / nómina", frequency:"mensual_mismo", day:"15", month:"1", year:"2026", notes:"Ajustar según dos últimos dígitos del aportante y operador PILA."},
+    {id:"parafiscales", label:"Aportes parafiscales", nombre:"Aportes parafiscales", category:"Laboral / nómina", frequency:"mensual_mismo", day:"15", month:"1", year:"2026", notes:"SENA, ICBF y caja de compensación, si aplica."},
+    {id:"nomina_electronica", label:"Nómina electrónica", nombre:"Documento soporte de nómina electrónica", category:"Laboral / nómina", frequency:"mensual_siguiente", day:"10", month:"2", year:"2026", notes:"Validar fecha interna de transmisión."},
+    {id:"exogena", label:"Información exógena", nombre:"Información exógena", category:"Informativa", frequency:"anual", day:"1", month:"6", year:"2026", notes:"Fecha de referencia editable. Validar calendario oficial aplicable."},
+    {id:"rut", label:"Actualización de RUT", nombre:"Actualización de RUT", category:"Informativa", frequency:"anual", day:"31", month:"12", year:"2026", notes:"Recordatorio preventivo para revisar responsabilidades y datos."},
+    {id:"matricula", label:"Renovación matrícula mercantil", nombre:"Renovación matrícula mercantil", category:"Empresarial", frequency:"anual", day:"31", month:"3", year:"2026", notes:"Cámara de Comercio."},
+    {id:"certificados", label:"Certificados / cámara / calidad", nombre:"Renovación de certificados", category:"Empresarial", frequency:"anual", day:"31", month:"3", year:"2026", notes:"Certificados comerciales, calidad, ISO u otros."},
+    {id:"seguros", label:"Vencimiento de seguros", nombre:"Vencimiento de seguros empresariales", category:"Empresarial", frequency:"anual", day:"31", month:"12", year:"2026", notes:"Pólizas, cumplimiento, responsabilidad civil, todo riesgo, etc."},
+    {id:"auditoria", label:"Auditoría interna / externa", nombre:"Auditoría interna o externa", category:"Empresarial", frequency:"anual", day:"15", month:"12", year:"2026", notes:"Recordatorio interno de cierre y revisión."},
+    {id:"juegos", label:"Juegos de suerte y azar", nombre:"Impuesto a juegos de suerte y azar", category:"Ambiental / especial", frequency:"mensual_siguiente", day:"15", month:"2", year:"2026", notes:"Usar solo si aplica y ajustar fecha oficial."},
+    {id:"otro", label:"Otro vencimiento manual", nombre:"", category:"Otro", frequency:"anual", day:"1", month:"1", year:"2026", notes:""}
   ];
 
   const dueByDigit = {
@@ -331,6 +393,82 @@
   function initObligationBoxes(){
     $("obligationsBox").innerHTML = obligationDefs.map(([key,label,small]) => `
       <label class="check"><input type="checkbox" id="ob_${key}"><span>${label}<small>${small}</small></span></label>`).join("");
+  }
+
+  function initExtraControls(){
+    $("extraPreset").innerHTML = extraPresets.map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join("");
+    $("extraMonth").innerHTML = MONTHS.map((m,i) => `<option value="${i+1}">${m}</option>`).join("");
+    $("extraPreset").addEventListener("change", applyExtraPreset);
+    $("addExtraBtn").addEventListener("click", addExtraFromForm);
+    resetExtraForm();
+  }
+
+  function applyExtraPreset(){
+    const preset = extraPresets.find(p => p.id === $("extraPreset").value) || extraPresets[0];
+    $("extraName").value = preset.nombre || "";
+    $("extraCategory").value = preset.category || "Otro";
+    $("extraFrequency").value = preset.frequency || "anual";
+    $("extraDay").value = preset.day || "1";
+    $("extraMonth").value = preset.month || "1";
+    $("extraYear").value = preset.year || "2026";
+    $("extraNotes").value = preset.notes || "";
+  }
+
+  function getExtraFormData(){
+    const nombre = $("extraName").value.trim();
+    const category = $("extraCategory").value;
+    const frequency = $("extraFrequency").value;
+    const day = Number($("extraDay").value);
+    const month = Number($("extraMonth").value);
+    const year = Number($("extraYear").value);
+    const notes = $("extraNotes").value.trim();
+    if(!nombre) throw new Error("Escribe el nombre del vencimiento adicional.");
+    if(!Number.isInteger(day) || day < 1 || day > 31) throw new Error("El día del vencimiento adicional debe estar entre 1 y 31.");
+    if(!Number.isInteger(month) || month < 1 || month > 12) throw new Error("Selecciona un mes válido.");
+    return { id: `extra_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, nombre, category, frequency, day, month, year, notes };
+  }
+
+  function addExtraFromForm(){
+    try{
+      extraDrafts.push(getExtraFormData());
+      renderExtraList();
+      resetExtraForm();
+      showMessage("formOk", "Vencimiento adicional agregado al cliente. No olvides guardar el cliente.");
+    }catch(e){ showError("formError", e.message); }
+  }
+
+  function resetExtraForm(){
+    $("extraPreset").value = "";
+    applyExtraPreset();
+  }
+
+  function removeExtraDraft(id){
+    extraDrafts = extraDrafts.filter(x => x.id !== id);
+    renderExtraList();
+  }
+  window.removeExtraDraft = removeExtraDraft;
+
+  function renderExtraList(){
+    const box = $("extraList");
+    if(!box) return;
+    if(!extraDrafts.length){ box.innerHTML = `<div class="empty" style="padding:14px">Sin vencimientos adicionales para este cliente.</div>`; return; }
+    box.innerHTML = extraDrafts.map(x => `<div class="extra-item">
+      <div><h4>${escapeHtml(x.nombre)}</h4><p>${escapeHtml(x.category)} · ${extraFrequencyLabel(x.frequency)} · día ${x.day}${x.frequency === "anual" ? ` de ${MONTHS[Number(x.month)-1]} ${x.year}` : ""}</p>${x.notes ? `<span class="pill-soft">Nota: ${escapeHtml(x.notes)}</span>` : ""}</div>
+      <button class="btn danger small" type="button" onclick="removeExtraDraft('${x.id}')">Quitar</button>
+    </div>`).join("");
+  }
+
+  function extraFrequencyLabel(freq){
+    const labels = {
+      mensual_siguiente:"Mensual, vence mes siguiente",
+      mensual_mismo:"Mensual, mismo mes",
+      bimestral:"Bimestral",
+      trimestral:"Trimestral",
+      cuatrimestral:"Cuatrimestral",
+      semestral:"Semestral",
+      anual:"Anual / fecha única"
+    };
+    return labels[freq] || freq;
   }
 
   function showMessage(id, msg){ const el=$(id); el.textContent=msg; el.style.display="block"; setTimeout(()=>el.style.display="none", 4500); }
@@ -381,6 +519,30 @@
   }
   function monthLabel(ym){ const [y,m] = ym.split("-").map(Number); return `${MONTHS[m-1]} ${y}`; }
   function shortDateBox(dateStr){ const [y,m,d]=dateStr.split("-").map(Number); return `<div class="datebox"><div class="d">${d}</div><div class="m">${SHORT_MONTHS[m-1]}</div></div>`; }
+
+  function daysInMonth(year, month){ return new Date(year, month, 0).getDate(); }
+  function makeISODateByMonth(year, month, day){
+    let y = Number(year) || 2026;
+    let m = Number(month);
+    if(m > 12){ y += Math.floor((m-1)/12); m = ((m-1) % 12) + 1; }
+    const d = Math.min(Number(day), daysInMonth(y,m));
+    return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  }
+  function extraSchedule(extra){
+    const day = Number(extra.day) || 1;
+    const year = Number(extra.year) || 2026;
+    const schedules = {
+      mensual_siguiente: [[2,"enero"],[3,"febrero"],[4,"marzo"],[5,"abril"],[6,"mayo"],[7,"junio"],[8,"julio"],[9,"agosto"],[10,"septiembre"],[11,"octubre"],[12,"noviembre"],[13,"diciembre"]],
+      mensual_mismo: [[1,"enero"],[2,"febrero"],[3,"marzo"],[4,"abril"],[5,"mayo"],[6,"junio"],[7,"julio"],[8,"agosto"],[9,"septiembre"],[10,"octubre"],[11,"noviembre"],[12,"diciembre"]],
+      bimestral: [[3,"enero - febrero"],[5,"marzo - abril"],[7,"mayo - junio"],[9,"julio - agosto"],[11,"septiembre - octubre"],[13,"noviembre - diciembre"]],
+      trimestral: [[4,"enero - marzo"],[7,"abril - junio"],[10,"julio - septiembre"],[13,"octubre - diciembre"]],
+      cuatrimestral: [[5,"enero - abril"],[9,"mayo - agosto"],[13,"septiembre - diciembre"]],
+      semestral: [[7,"enero - junio"],[13,"julio - diciembre"]]
+    };
+    if(extra.frequency === "anual") return [{periodo:"Anual / fecha única", date: makeISODateByMonth(year, Number(extra.month)||1, day)}];
+    const plan = schedules[extra.frequency] || schedules.mensual_siguiente;
+    return plan.map(([month, periodo]) => ({periodo, date: makeISODateByMonth(year, month, day)}));
+  }
 
   function buildEventsForClient(c){
     const obs = c.obligaciones || {};
@@ -458,6 +620,15 @@
       if(obs.rentaPJ){ push("act_ext_pj", "Activos en el exterior", "Misma fecha de renta personas jurídicas", ymDate("2026-05",d)); }
       if(obs.rentaPN){ push("act_ext_pn", "Activos en el exterior", "Misma fecha de renta personas naturales", naturalDate(two)); }
       if(obs.rst){ push("act_ext_rst", "Activos en el exterior", "Misma fecha de RST", pairRSTAnnualDate(d)); }
+    }
+
+    if(Array.isArray(c.extras)){
+      c.extras.forEach((extra, idx) => {
+        extraSchedule(extra).forEach((item, j) => {
+          const clean = String(extra.id || extra.nombre || idx).replace(/[^a-zA-Z0-9_-]/g,"_");
+          push(`extra_${clean}_${j}`, `${extra.category || "Adicional"} - ${extra.nombre}`, item.periodo, item.date, `Vencimiento adicional configurable. ${extra.notes || "Validar fecha oficial o interna aplicable."}`);
+        });
+      });
     }
     return evs;
   }
@@ -548,6 +719,7 @@
       correo: $("clientMail").value.trim(),
       notas: $("clientNotes").value.trim(),
       obligaciones,
+      extras: extraDrafts.map(x => ({...x})),
       updatedAt: serverTimestamp()
     };
   }
@@ -565,6 +737,8 @@
     editingId = null;
     ["clientName","clientNit","clientDigit","clientTwoDigits","clientPhone","clientMail","clientNotes"].forEach(id => $(id).value="");
     obligationDefs.forEach(([key]) => $(`ob_${key}`).checked=false);
+    extraDrafts = [];
+    renderExtraList();
     $("formTitle").textContent = "Nuevo cliente"; $("formMode").textContent = "crear"; $("cancelEditBtn").classList.add("hidden"); $("saveClientBtn").textContent = "Guardar cliente";
   }
   function editClient(id){
@@ -572,6 +746,8 @@
     editingId = id;
     $("clientName").value = c.nombre || ""; $("clientNit").value = c.nit || ""; $("clientDigit").value = c.digito || ""; $("clientTwoDigits").value = c.dosDigitos || ""; $("clientPhone").value = c.telefono || ""; $("clientMail").value = c.correo || ""; $("clientNotes").value = c.notas || "";
     obligationDefs.forEach(([key]) => $(`ob_${key}`).checked = !!c.obligaciones?.[key]);
+    extraDrafts = Array.isArray(c.extras) ? c.extras.map(x => ({...x, id: x.id || `extra_${Date.now()}_${Math.random().toString(36).slice(2,7)}`})) : [];
+    renderExtraList();
     $("formTitle").textContent = "Editar cliente"; $("formMode").textContent = "editando"; $("cancelEditBtn").classList.remove("hidden"); $("saveClientBtn").textContent = "Actualizar cliente";
     activateTab("clients"); window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -607,11 +783,12 @@
     const filtered = clients.filter(c => `${c.nombre} ${c.nit}`.toLowerCase().includes(q));
     $("clientCountLabel").textContent = `${clients.length} registrados`;
     $("clientList").innerHTML = filtered.length ? filtered.map(c => {
-      const active = obligationDefs.filter(([k]) => c.obligaciones?.[k]).map(([,label]) => label.split(" - ")[0]).slice(0,6);
+      const active = obligationDefs.filter(([k]) => c.obligaciones?.[k]).map(([,label]) => label.split(" - ")[0]).slice(0,5);
+      const extraCount = Array.isArray(c.extras) ? c.extras.length : 0;
       const evCount = buildEventsForClient(c).length;
       return `<div class="client-card">
         <div><h4>${escapeHtml(c.nombre)}</h4><p>NIT: ${escapeHtml(c.nit)} · Último dígito: ${c.digito} · Dos últimos: ${c.dosDigitos}</p>
-        <div class="badges"><span class="badge green">${evCount} vencimientos</span>${active.map(a=>`<span class="badge gray">${escapeHtml(a)}</span>`).join("")}</div></div>
+        <div class="badges"><span class="badge green">${evCount} vencimientos</span>${extraCount ? `<span class="badge orange">${extraCount} adicionales</span>` : ""}${active.map(a=>`<span class="badge gray">${escapeHtml(a)}</span>`).join("")}</div></div>
         <div class="actions"><button class="btn light small" onclick="editClient('${c.id}')">Editar</button><button class="btn danger small" onclick="removeClient('${c.id}')">Borrar</button></div>
       </div>`;
     }).join("") : `<div class="empty">No hay clientes registrados.</div>`;
@@ -827,6 +1004,8 @@
   function icsEscape(str){ return String(str||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
 
   initObligationBoxes();
+  initExtraControls();
+  renderExtraList();
   renderFilters();
 </script>
 </body>
